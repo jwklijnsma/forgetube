@@ -1,0 +1,16 @@
+# Gradle / Android
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+captures/
+.idea/
+.DS_Store
+
+# Desktop builds
+desktop/macos/build/
+desktop/macos/*.app/
+desktop/windows/bin/
+desktop/windows/obj/
+desktop/windows/publish/

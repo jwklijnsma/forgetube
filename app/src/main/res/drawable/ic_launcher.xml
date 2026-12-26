@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+
+    <!-- Rounded red background -->
+    <path
+        android:fillColor="#E60023"
+        android:pathData="M8,2 L40,2 A6,6 0 0 1 46,8 L46,40 A6,6 0 0 1 40,46 L8,46 A6,6 0 0 1 2,40 L2,8 A6,6 0 0 1 8,2 Z" />
+
+    <!-- White play triangle -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M19,14 L36,24 L19,34 Z" />
+
+    <!-- Small shield cut-out hint: dark bar over the triangle tip -->
+    <path
+        android:fillColor="#E60023"
+        android:pathData="M30,20 L36,24 L30,28 Z" />
+</vector>

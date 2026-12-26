@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Forgetube</string>
+    <string name="app_tagline">Ad-free YouTube player</string>
+    <string name="input_hint">YouTube link, video ID or search…</string>
+    <string name="play">Play</string>
+    <string name="search_youtube">Search YouTube</string>
+    <string name="recent">RECENT</string>
+    <string name="empty_history">Nothing here yet — play something!</string>
+    <string name="clear_history">Clear history</string>
+</resources>
