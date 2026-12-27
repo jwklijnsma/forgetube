@@ -40,25 +40,18 @@ enum AdBlocker {
     /// Compiles a WebKit content rule list that blocks the same hosts and
     /// URL patterns natively — requests never leave the machine.
     static func compileContentRuleList(completion: @escaping (WKContentRuleList?) -> Void) {
-        let rules = (blockedHosts + blockedKeywords).map { pattern in
-            #"{"trigger":{"url-filter":".*"# + regexEscape(pattern) + #".*"},"action":{"type":"block"}}"#
+        let rules = (blockedHosts + blockedKeywords).map { part in
+            ["trigger": ["url-filter": NSRegularExpression.escapedPattern(for: part)],
+             "action": ["type": "block"]]
         }
-        let json = "[" + rules.joined(separator: ",") + "]"
+        guard let json = try? JSONSerialization.data(withJSONObject: rules) else { return completion(nil) }
         WKContentRuleListStore.default().compileContentRuleList(
             forIdentifier: "com.forgetube.blocklist",
-            encodedContentRuleList: json
-        ) { list, _ in
+            encodedContentRuleList: String(decoding: json, as: UTF8.self)
+        ) { list, error in
+            if let error { NSLog("Requests to ad servers are not blocked: %@", "\(error)") }
             DispatchQueue.main.async { completion(list) }
         }
-    }
-
-    private static func regexEscape(_ s: String) -> String {
-        var result = ""
-        for ch in s {
-            if ".+*?()[]{}|\\^$".contains(ch) { result.append("\\") }
-            result.append(ch)
-        }
-        return result
     }
 }
 

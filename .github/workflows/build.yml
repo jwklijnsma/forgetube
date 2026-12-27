@@ -113,6 +113,7 @@ jobs:
           lipo -info desktop/macos/build/Forgetube.app/Contents/MacOS/Forgetube
           swiftc desktop/macos/Updater.swift tests/updater/macos/main.swift -o "$RUNNER_TEMP/updater-test"
           "$RUNNER_TEMP/updater-test" desktop/macos/build/Forgetube.app
+          tests/adblock/macos/run.sh
           mkdir -p dist
           ditto -c -k --keepParent desktop/macos/build/Forgetube.app "dist/Forgetube-$VERSION-macos-universal.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
