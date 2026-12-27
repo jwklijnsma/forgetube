@@ -3,9 +3,8 @@
   <!-- Tests desktop/windows/Updater.cs. It uses no Windows code, so this runs anywhere: dotnet run -->
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net8.0</TargetFramework>
-    <RollForward>Major</RollForward>
-    <UseAppHost>false</UseAppHost>
+    <!-- The version of the SDK that runs it, so there is nothing to download -->
+    <TargetFramework>net$([System.Environment]::Version.Major).0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
