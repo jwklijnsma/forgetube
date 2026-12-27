@@ -18,7 +18,8 @@ The live test ends in one of three ways:
 !!! note "What the tests don't cover"
     They take the lists and the script from the source of each client and run them
     in Chromium. They don't start the apps themselves, so a mistake in how an app
-    applies its lists isn't noticed.
+    applies its lists isn't noticed. The live test follows the way the macOS and
+    Android clients load the script; Windows is only covered by the offline tests.
 
 ## When it breaks
 

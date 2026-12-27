@@ -43,6 +43,15 @@ SAMPLE = """() => {
   };
 }"""
 
+# WebKit runs a document-start script once <html> exists; Chromium runs it before that.
+AT_DOCUMENT_START = """(() => {
+  const run = () => { %s };
+  if (document.documentElement) return run();
+  new MutationObserver((_, observer) => {
+    if (document.documentElement) { observer.disconnect(); run(); }
+  }).observe(document, {childList: true});
+})()"""
+
 
 @dataclass
 class Visit:
@@ -71,7 +80,7 @@ def visit(browser, options, url, client=None, late=False):
             if late:    # Android injects the script when the page has finished loading
                 page.on("load", lambda p: p.evaluate(client.script))
             else:
-                page.add_init_script(client.script)
+                page.add_init_script(AT_DOCUMENT_START % client.script)
         page.goto(url, wait_until="domcontentloaded", timeout=45000)
         streak, playing, first = {}, 0, None
         for _ in range(SECONDS):
@@ -115,7 +124,7 @@ def judge(plain, blocked):
 def scenes(playwright):
     phone = playwright.devices["Pixel 7"]
     for label, name, host, options, late in (
-        ("macOS and Windows", "macos", "www.youtube.com", {"viewport": {"width": 1280, "height": 900}}, False),
+        ("macOS", "macos", "www.youtube.com", {"viewport": {"width": 1280, "height": 900}}, False),
         ("Android", "android", "m.youtube.com", phone, True),
     ):
         client = load(name)
