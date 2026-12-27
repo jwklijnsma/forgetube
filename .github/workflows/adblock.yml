@@ -41,7 +41,8 @@ jobs:
 
   live:
     name: adblock-live
-    runs-on: ubuntu-latest
+    # YouTube plays no videos for GitHub's own runners, so this needs a self-hosted one to prove anything.
+    runs-on: ${{ (vars.SELF_HOSTED_RUNNER == 'true' && !github.event.pull_request.head.repo.fork) && fromJSON('["self-hosted","projects"]') || 'ubuntu-latest' }}
     timeout-minutes: 40
     outputs:
       status: ${{ steps.test.outputs.status }}
@@ -69,12 +70,15 @@ jobs:
           cache-dependency-path: requirements-test.txt
       - if: steps.need.outputs.run == 'true'
         run: |
-          pip install -q -r requirements-test.txt
-          playwright install --with-deps --only-shell chromium
+          python -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/pip" install -q -r requirements-test.txt
+          # System libraries need root; a self-hosted runner has to have them already.
+          if sudo -n true 2>/dev/null; then deps=(--with-deps); else deps=(); fi
+          "$RUNNER_TEMP/venv/bin/playwright" install "${deps[@]}" --only-shell chromium
       - name: Test against YouTube
         id: test
         if: steps.need.outputs.run == 'true'
-        run: python tests/adblock/live.py report.md
+        run: '"$RUNNER_TEMP/venv/bin/python" tests/adblock/live.py report.md'
       - name: Summary
         if: always() && steps.test.outputs.status != ''
         run: cat report.md >> "$GITHUB_STEP_SUMMARY"

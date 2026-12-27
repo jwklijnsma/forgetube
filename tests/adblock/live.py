@@ -40,6 +40,8 @@ SAMPLE = """() => {
     time: video ? video.currentTime : 0,
     results: document.querySelectorAll('ytd-video-renderer, ytm-video-with-context-renderer').length,
     wall: !!wall && visible(wall),
+    refusal: (({status, reason} = {}) => status && status !== 'OK' ? `${status}: ${reason || ''}` : '')(
+      window.ytInitialPlayerResponse?.playabilityStatus),
   };
 }"""
 
@@ -60,6 +62,7 @@ class Visit:
     works: bool = False                     # the video played, or there were search results
     wall: bool = False                      # "ad blockers are not allowed"
     error: str = ""
+    refusal: str = ""                       # why YouTube says it won't play the video; only for the log
 
     @property
     def saw_ads(self):
@@ -91,6 +94,7 @@ def visit(browser, options, url, client=None, late=False):
             playing = playing + 1 if now["adPlaying"] else 0
             result.ad_seconds = max(result.ad_seconds, playing)
             result.wall |= now["wall"]
+            result.refusal = result.refusal or now["refusal"][:200]
             if "/results" in url:
                 result.works |= now["results"] > 0
             elif not now["adPlaying"] and now["time"] > 0:

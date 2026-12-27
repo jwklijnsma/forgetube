@@ -21,6 +21,13 @@ The live test ends in one of three ways:
     applies its lists isn't noticed. The live test follows the way the macOS and
     Android clients load the script; Windows is only covered by the offline tests.
 
+!!! warning "The live test needs a self-hosted runner"
+    YouTube plays no videos for GitHub's own runners and shows them no ads, so
+    there the result is always `inconclusive`. Set the repository variable
+    `SELF_HOSTED_RUNNER` to `true` to run it on your own runner with the label
+    `projects`. That runner needs the system libraries for Chromium
+    (`playwright install-deps chromium`).
+
 ## When it breaks
 
 1. The workflow opens an issue with the label `adblock-broken`, or updates the one that is open.
