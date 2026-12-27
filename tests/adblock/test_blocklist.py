@@ -40,7 +40,7 @@ def test_youtube_itself_is_not_blocked(client, url):
     assert not load(client).is_ad(url)
 
 
-@pytest.mark.parametrize("client", ["macos", "windows"])
+@pytest.mark.parametrize("client", ["macos", "linux", "windows"])
 def test_clients_carry_the_same_lists(client):
     android, other = load("android"), load(client)
     assert set(other.hosts) == set(android.hosts)

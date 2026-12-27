@@ -20,8 +20,15 @@ desktop/windows/
   AdBlocker.cs AdScript.cs        same lists as Android
   YouTubeUrl.cs History.cs        same behaviour as Android
   Updater.cs                      updates from GitHub releases
+desktop/linux/
+  forgetube/app.py                window, address bar and web view
+  forgetube/adblock.py            blocklist and script
+  forgetube/*.py                  links, recent list, update check
+  package.sh                      makes the .deb and .rpm
+  repository.sh                   makes the signed apt and dnf repository
 tests/adblock/                    ad blocking tests
 tests/updater/                    update tests for macOS and Windows
+tests/linux/                      tests for the Linux client and its packages
 docs/  zensical.toml              this site
 .github/workflows/                GitHub Actions
 ```
@@ -30,10 +37,10 @@ docs/  zensical.toml              this site
 
 | Workflow | Does |
 |---|---|
-| `build.yml` | builds all three clients on every pull request and push to `main` |
+| `build.yml` | builds all four clients on every pull request and push to `main` |
 | `adblock.yml` | [tests ad blocking](ad-blocking-tests.md); opens an issue for Copilot when ads get through |
 | `copilot-setup-steps.yml` | prepares the machine Copilot works on |
-| `docs.yml` | builds this site and publishes it from `main` |
+| `docs.yml` | builds this site and the Linux repository, and publishes them from `main` |
 | `reviewdog.yml` | actionlint, shellcheck, ruff and yamllint as review comments |
 | `release.yml` | builds, tags and publishes a release |
 | `auto-release.yml` | starts a release after a merged pull request, and weekly |

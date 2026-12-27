@@ -1,6 +1,6 @@
 name: Build
 
-# Builds the three clients on every push to main and every pull request, and keeps
+# Builds the four clients on every push to main and every pull request, and keeps
 # the results as artifacts of the run. No secrets are used.
 on:
   push:
@@ -172,3 +172,70 @@ jobs:
           name: windows-screenshot
           path: window.png
           if-no-files-found: ignore
+
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - name: Install the packaging tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q rpm createrepo-c apt-utils desktop-file-utils
+      - name: Test
+        run: |
+          pipx run pytest -q tests/linux
+          desktop-file-validate desktop/linux/data/*.desktop
+      - name: Build the packages
+        run: |
+          set -euo pipefail
+          number=0.0.0
+          if [[ $VERSION =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then number=${VERSION#v}; fi
+          desktop/linux/package.sh "$number" packages
+          mkdir -p dist
+          cp packages/*.deb "dist/Forgetube-$VERSION-linux.deb"
+          cp packages/*.rpm "dist/Forgetube-$VERSION-linux.rpm"
+      # Only to test installing. The real repository is made in docs.yml, with your key.
+      - name: Build a repository with a throwaway key
+        run: |
+          set -euo pipefail
+          gpg --batch --passphrase '' --quick-generate-key "Throwaway <test@example.com>" rsa4096 sign 1d
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          desktop/linux/repository.sh packages repository http://localhost:8000 "$key"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: forgetube-linux
+          path: dist/*
+          if-no-files-found: error
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: linux-test-repository
+          path: repository
+          if-no-files-found: error
+          retention-days: 1
+
+  linux-install:
+    name: linux-install (${{ matrix.system }})
+    needs: linux
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        system: ["debian:12", "debian:13", "ubuntu:24.04", "ubuntu:26.04", "fedora:latest"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: linux-test-repository
+          path: repository
+      - name: Install from the repository and start the app
+        env:
+          SYSTEM: ${{ matrix.system }}
+        run: |
+          python3 -m http.server 8000 --bind 127.0.0.1 --directory repository &
+          docker run --rm --network host --shm-size 1g -v "$PWD:/src:ro" "$SYSTEM" /src/tests/linux/install.sh

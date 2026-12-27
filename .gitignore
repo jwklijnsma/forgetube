@@ -14,6 +14,8 @@ desktop/macos/*.app/
 desktop/windows/bin/
 desktop/windows/obj/
 desktop/windows/publish/
+*.deb
+*.rpm
 
 # Docs site
 site/

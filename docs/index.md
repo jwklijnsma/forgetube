@@ -1,6 +1,6 @@
 # Forgetube
 
-**YouTube without the ads**, on Android, macOS and Windows.
+**YouTube without the ads**, on Android, macOS, Windows and Linux.
 
 Forgetube opens YouTube in the system's own web view, blocks requests to ad
 servers and hides or skips the ads that still get through. There is no account
@@ -34,7 +34,7 @@ and no server: everything happens on your device.
 | **Ad hiding and skipping** | A script hides ad boxes and clicks "Skip ad" as soon as it appears |
 | **One input field** | A link or video ID plays; anything else is a search |
 | **Recent list** | The last 30 videos you opened, stored on the device |
-| **Updates** | Each app offers a new release when it starts, and installs it when you agree |
+| **Updates** | Each app offers a new release when it starts, and installs it when you agree. On Linux, apt or dnf does it |
 | **Android link handling** | Open `youtube.com` and `youtu.be` links from other apps |
 
 ## The big picture

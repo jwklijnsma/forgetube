@@ -3,8 +3,8 @@
 ## Releases
 
 A release is a `vX.Y.Z` tag on `main` and a GitHub release with the Android,
-macOS and Windows builds, their checksums and notes generated from the merged
-pull requests. The tag is only made when all three clients build.
+macOS, Windows and Linux builds, their checksums and notes generated from the merged
+pull requests. The tag is only made when all four clients build.
 
 ### Automatic
 
@@ -53,9 +53,30 @@ gh secret set ANDROID_KEYSTORE_PASSWORD --repo jwklijnsma/forgetube
     them, everybody has to uninstall the app to get the next version. Never commit
     the file.
 
+## Linux repository
+
+`docs.yml` puts an apt and a dnf repository on this site, with the packages of the
+latest release. `release.yml` starts it after every release. It needs two things, once:
+
+1. **Settings › Pages › Source: GitHub Actions.** With *Deploy from a branch*, GitHub
+   replaces the site, repository included, on every push.
+2. A key that signs the repository:
+
+    ```bash
+    gpg --batch --passphrase '' --quick-generate-key "Forgetube repository" rsa4096 sign never
+    gpg --armor --export-secret-keys "Forgetube repository" | gh secret set LINUX_REPO_GPG_KEY --repo jwklijnsma/forgetube
+    ```
+
+Then run **Actions › Docs › Run workflow**. Without the secret, the packages are only
+in the releases.
+
+!!! warning
+    Keep a backup of this key too. With a new key, everybody has to download
+    `forgetube.asc` again before their updates work.
+
 ## How the apps update
 
-The apps ask GitHub which release is the latest. They download the file for their
+The Android, macOS and Windows apps ask GitHub which release is the latest. They download the file for their
 platform and compare it with `SHA256SUMS.txt`. Keep the file names in
 `build.yml` as they are: installed apps look for exactly those names.
 

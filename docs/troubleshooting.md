@@ -32,6 +32,22 @@ turn off **Open supported links** for the YouTube app.
 The app isn't notarized. Choose **System Settings › Privacy & Security › Open
 Anyway**.
 
+## Linux: a video doesn't play
+
+Some videos need extra GStreamer codecs. The package recommends them, but you may
+have to install them yourself:
+
+```bash
+sudo apt install gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-libav     # Debian, Ubuntu
+sudo dnf install gstreamer1-plugins-good gstreamer1-plugins-bad-free gstreamer1-plugin-libav   # Fedora
+```
+
+## Linux: "Unable to locate package forgetube"
+
+Check that `https://jwklijnsma.github.io/forgetube/forgetube.sources` opens. If it
+doesn't, the repository isn't published: install the package from the
+[latest release](https://github.com/jwklijnsma/forgetube/releases/latest) instead.
+
 ## macOS or Windows: the update fails
 
 Forgetube has to be able to write to the folder it is in. On macOS, move it to

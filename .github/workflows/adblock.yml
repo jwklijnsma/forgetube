@@ -57,7 +57,7 @@ jobs:
         run: |
           changed=$(git diff --name-only HEAD^1 HEAD)
           if [[ $EVENT == schedule || $EVENT == workflow_dispatch ]] ||
-             grep -qE '(AdBlocker|AdScript)\.|main\.swift$|^tests/adblock/|^requirements-test\.txt$|adblock\.yml$' <<< "$changed"; then
+             grep -qE '(AdBlocker|AdScript)\.|main\.swift$|adblock\.py$|^tests/adblock/|^requirements-test\.txt$|adblock\.yml$' <<< "$changed"; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "No, skipping the live test." | tee -a "$GITHUB_STEP_SUMMARY"

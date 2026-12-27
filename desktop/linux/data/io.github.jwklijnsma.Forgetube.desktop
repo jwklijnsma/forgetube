@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Forgetube
+GenericName=YouTube Player
+Comment=YouTube without the ads
+Exec=forgetube %u
+Icon=io.github.jwklijnsma.Forgetube
+Terminal=false
+Categories=AudioVideo;Video;Player;
+Keywords=YouTube;video;
+StartupNotify=true
