@@ -8,4 +8,12 @@
     <string name="recent">RECENT</string>
     <string name="empty_history">Nothing here yet — play something!</string>
     <string name="clear_history">Clear history</string>
+    <string name="update_title">Forgetube %1$s is available</string>
+    <string name="update_message">You have version %1$s. Android asks you to confirm the update.</string>
+    <string name="update_now">Update</string>
+    <string name="update_later">Later</string>
+    <string name="update_downloading">Downloading the update…</string>
+    <string name="update_failed">Update failed</string>
+    <string name="update_open_page">Open download page</string>
+    <string name="update_other_key">The new version is signed with a different key. Uninstall Forgetube, then install the new version from the download page.</string>
 </resources>

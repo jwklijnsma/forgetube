@@ -22,3 +22,11 @@ site/
 __pycache__/
 .pytest_cache/
 .ruff_cache/
+
+# .NET tests
+tests/updater/windows/bin/
+tests/updater/windows/obj/
+
+# Signing keys
+*.keystore
+*.jks

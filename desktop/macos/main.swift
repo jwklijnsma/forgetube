@@ -189,7 +189,7 @@ enum AdScript {
         hideAds();
 
         var observer = new MutationObserver(function () { hideAds(); });
-        observer.observe(document.documentElement, {
+        observer.observe(document, {
             childList: true,
             subtree: true
         });
@@ -280,6 +280,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         }
 
         NSApp.activate(ignoringOtherApps: true)
+        checkForUpdate(askedByUser: false)
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
@@ -379,6 +380,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         appMenu.addItem(withTitle: "About Forgetube",
                         action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)),
                         keyEquivalent: "")
+        appMenu.addItem(withTitle: "Check for Updates…",
+                        action: #selector(checkForUpdateClicked), keyEquivalent: "")
         appMenu.addItem(.separator())
         appMenu.addItem(withTitle: "Hide Forgetube",
                         action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
@@ -457,6 +460,49 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
         }
         recentPopup.menu = menu
         recentPopup.isEnabled = !items.isEmpty
+    }
+
+    // MARK: Updates
+
+    @objc private func checkForUpdateClicked() { checkForUpdate(askedByUser: true) }
+
+    /// Runs at every start. Then it only speaks up when there is a new version.
+    private func checkForUpdate(askedByUser: Bool) {
+        let current = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        Task { @MainActor in
+            do {
+                guard let latest = try await Updater.latestVersion(), Updater.isNewer(latest, than: current) else {
+                    if askedByUser { ask("There is no update", "You have version \(current).", "OK") }
+                    return
+                }
+                guard ask("Forgetube \(latest) is available", "You have version \(current).",
+                          "Update and Restart", "Later") else { return }
+                window.title = "Forgetube – downloading update…"
+                defer { window.title = "Forgetube" }
+                do {
+                    let zip = try await Updater.download(latest)
+                    defer { try? FileManager.default.removeItem(at: zip) }
+                    try Updater.install(zip, over: Bundle.main.bundleURL)
+                    try Updater.run("/usr/bin/open", "-n", Bundle.main.bundlePath)
+                    NSApp.terminate(nil)
+                } catch {
+                    if ask("Update failed", error.localizedDescription, "Open Download Page", "Cancel") {
+                        NSWorkspace.shared.open(Updater.releasePage)
+                    }
+                }
+            } catch {
+                if askedByUser { ask("Can't check for updates", error.localizedDescription, "OK") }
+            }
+        }
+    }
+
+    @discardableResult
+    private func ask(_ title: String, _ text: String, _ buttons: String...) -> Bool {
+        let alert = NSAlert()
+        alert.messageText = title
+        alert.informativeText = text
+        buttons.forEach { alert.addButton(withTitle: $0) }
+        return alert.runModal() == .alertFirstButtonReturn
     }
 
     // MARK: WKNavigationDelegate

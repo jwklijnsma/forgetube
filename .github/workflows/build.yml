@@ -18,6 +18,12 @@ on:
         description: Version to put in the apps and file names, e.g. v1.2.3
         type: string
         required: true
+    secrets:
+      ANDROID_KEYSTORE_BASE64:
+        description: The key that signs the APK. Without it Android refuses updates.
+        required: false
+      ANDROID_KEYSTORE_PASSWORD:
+        required: false
 
 permissions:
   contents: read
@@ -53,9 +59,33 @@ jobs:
             args+=("-PforgetubeVersionName=${VERSION#v}")
             args+=("-PforgetubeVersionCode=$((BASH_REMATCH[1] * 10000 + BASH_REMATCH[2] * 100 + BASH_REMATCH[3]))")
           fi
-          gradle --no-daemon assembleDebug "${args[@]}"
+          gradle --no-daemon testDebugUnitTest assembleRelease "${args[@]}"
+      # Releases use your key from the secrets. Other builds, and releases without that
+      # secret, get a throwaway key: they install, but can't update an existing app.
+      - name: Sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          key="$RUNNER_TEMP/forgetube.keystore"
+          trap 'rm -f "$key"' EXIT
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            base64 -d <<< "$KEYSTORE_BASE64" > "$key"
+          else
+            if [ "$VERSION" != dev ]; then
+              echo "::warning title=Throwaway Android key::ANDROID_KEYSTORE_BASE64 is not set, so Android won't install this release over an earlier one."
+            fi
+            export KEYSTORE_PASSWORD=throwaway
+            keytool -genkeypair -keystore "$key" -storetype PKCS12 -storepass:env KEYSTORE_PASSWORD \
+              -alias forgetube -keyalg RSA -keysize 2048 -validity 10000 -dname CN=Forgetube
+          fi
+          tools="$ANDROID_HOME/build-tools/34.0.0"
           mkdir -p dist
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/Forgetube-$VERSION-android.apk"
+          apk="dist/Forgetube-$VERSION-android.apk"
+          "$tools/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$apk"
+          "$tools/apksigner" sign --ks "$key" --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false "$apk"
+          "$tools/apksigner" verify --print-certs "$apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: forgetube-android
@@ -79,6 +109,8 @@ jobs:
           desktop/macos/build.sh
           codesign --verify --strict desktop/macos/build/Forgetube.app
           lipo -info desktop/macos/build/Forgetube.app/Contents/MacOS/Forgetube
+          swiftc desktop/macos/Updater.swift tests/updater/macos/main.swift -o "$RUNNER_TEMP/updater-test"
+          "$RUNNER_TEMP/updater-test" desktop/macos/build/Forgetube.app
           mkdir -p dist
           ditto -c -k --keepParent desktop/macos/build/Forgetube.app "dist/Forgetube-$VERSION-macos-universal.zip"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -98,6 +130,8 @@ jobs:
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
           dotnet-version: 11.0.x
+      - name: Test the updater
+        run: dotnet run --project tests/updater/windows
       - name: Build the exe
         working-directory: desktop/windows
         run: |
@@ -114,3 +148,25 @@ jobs:
           name: forgetube-windows
           path: dist/*
           if-no-files-found: error
+
+  windows-start:
+    needs: windows
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: forgetube-windows
+          path: dist
+      - name: Start the app and finish an update
+        shell: pwsh
+        run: ./tests/updater/windows/smoke.ps1 (Get-Item dist/*.exe).FullName
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: windows-screenshot
+          path: window.png
+          if-no-files-found: ignore

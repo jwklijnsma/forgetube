@@ -68,6 +68,18 @@ def test_skip_is_clicked_and_other_buttons_are_not(opened):
     assert "like" not in clicked
 
 
+def test_script_survives_running_before_the_page_exists(browser):
+    # WebView2 on Windows runs it before there is an <html> element.
+    page, errors = browser.new_page(), []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    page.add_init_script(load("windows").script)
+    page.goto("data:text/html,<p>x</p>")
+    page.evaluate("document.body.insertAdjacentHTML('beforeend', '<div id=\"player-ads\">late ad</div>')")
+    page.locator("#player-ads").wait_for(state="hidden", timeout=3000)
+    page.close()
+    assert errors == []
+
+
 def test_ad_requests_never_leave(opened):
     _, fetched = opened
     assert not [url for url in fetched if "googlesyndication" in url]
