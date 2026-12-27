@@ -11,8 +11,9 @@ android {
         applicationId = "com.forgetube"
         minSdk = 24
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0"
+        // The release workflow passes these with -P; a local build is 1 / 1.0
+        versionCode = (project.findProperty("forgetubeVersionCode") as String?)?.toInt() ?: 1
+        versionName = project.findProperty("forgetubeVersionName") as String? ?: "1.0"
     }
 
     buildTypes {
