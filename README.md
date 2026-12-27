@@ -1,92 +1,90 @@
-# Forgetube
+# Forgetube — YouTube without the ads
 
-An ad-blocking YouTube client. Plays YouTube with ads stripped — network-level
-request blocking plus a JavaScript layer that hides ad containers and
-auto-clicks "Skip ad".
+[![Build](https://github.com/jwklijnsma/forgetube/actions/workflows/build.yml/badge.svg)](https://github.com/jwklijnsma/forgetube/actions/workflows/build.yml)
+[![Docs](https://github.com/jwklijnsma/forgetube/actions/workflows/docs.yml/badge.svg)](https://jwklijnsma.github.io/forgetube/)
+[![Release](https://img.shields.io/github/v/release/jwklijnsma/forgetube?sort=semver)](https://github.com/jwklijnsma/forgetube/releases)
 
-Three clients, same behaviour everywhere:
+A small YouTube client for **Android**, **macOS** and **Windows**. It opens
+YouTube in the system's own web view, blocks requests to ad servers and hides
+or skips the ads that still get through.
 
-| Platform | Tech | Where |
-|----------|------|-------|
-| Android  | Kotlin, plain framework views | [`app/`](app/) |
-| macOS    | Swift + WebKit (`WKWebView`) | [`desktop/macos/`](desktop/macos/) |
-| Windows  | C# WPF + WebView2 | [`desktop/windows/`](desktop/windows/) |
+📖 **Documentation: <https://jwklijnsma.github.io/forgetube/>**
 
-## How ad blocking works
-
-1. **Network level** — requests to known ad hosts (`doubleclick.net`,
-   `googlesyndication.com`, `googleadservices.com`, `adservice.google.*`, …)
-   and URL patterns (`/pagead/`, `youtubei/v1/ad`, `ad_pattern`, …) are
-   cancelled before they are fetched. On macOS this uses a native
-   `WKContentRuleList`; on Windows it hooks WebView2's `WebResourceRequested`;
-   on Android the `WebView` request interceptor drops them.
-2. **Visual level** — the same JavaScript is injected into every page:
-   it hides known ad elements (`ytd-ad-slot-renderer`, `.ytp-ad-*`,
-   `#masthead-ad`, …) and auto-clicks skip buttons, re-running on every DOM
-   mutation plus a 1s safety interval.
-
-YouTube changes its site regularly; if an ad ever slips through, the blocklist
-in `AdBlocker` / `AdScript` just needs a new entry.
-
-## Usage
-
-- Paste a YouTube link, a video ID, or plain text:
-  - **link / ID** → plays the video (auto-start)
-  - **plain text** → searches YouTube
-- **Recent** dropdown keeps your last 30 watched videos; **Clear** wipes it.
-- History is stored locally (Android: app storage, macOS: `UserDefaults`,
-  Windows: `%LOCALAPPDATA%\Forgetube\history.txt`).
-
-## Building
-
-### Android
-
-Requires JDK 17 and the Android SDK (platform 34, build-tools 34.0.0).
-
-```sh
-cd app/../..           # repo root
-gradle assembleDebug   # or: ./gradlew if you add the wrapper
-# APK: app/build/outputs/apk/debug/app-debug.apk
+```
+link, video ID or search ─► Forgetube ─► web view ─► youtube.com
+                                            │
+                      request blocklist ────┤  ad servers are never contacted
+                      injected script ──────┘  ad boxes hidden, "Skip ad" clicked
 ```
 
-Install with `adb install app/build/outputs/apk/debug/app-debug.apk`
-(allow "install unknown apps" for adb/your file manager on the phone).
+## Features
 
-### macOS
+- **Two layers of ad blocking** — a network blocklist and a script in the page.
+- **One input field** — paste a link or a video ID to play it, or type words to search.
+- **Recent list** — the last 30 videos you opened, kept on the device only.
+- **Opens YouTube links** — on Android, Forgetube can handle links from other apps.
+- **Small** — no account, no server, no third-party libraries except WebView2 on Windows.
 
-```sh
-cd desktop/macos
-./build.sh             # universal binary (arm64 + x86_64)
-open build/Forgetube.app
-```
+| Platform | Built with | Needs | Source |
+|---|---|---|---|
+| Android | Kotlin, `WebView` | Android 7.0 or later | [`app/`](app/) |
+| macOS | Swift, `WKWebView` | macOS 13 or later, Apple silicon or Intel | [`desktop/macos/`](desktop/macos/) |
+| Windows | C#, WPF, WebView2 | Windows 10 or 11, x64 | [`desktop/windows/`](desktop/windows/) |
 
-Ad-hoc signed; no Developer ID needed to run locally.
+> **Windows:** the client builds, but its window stays empty for now. See
+> [Troubleshooting](https://jwklijnsma.github.io/forgetube/troubleshooting/#windows-the-window-stays-empty).
 
-### Windows
+## Install
 
-Built from any OS with the .NET 8+ SDK (`EnableWindowsTargeting`):
+Download the file for your platform from the
+[latest release](https://github.com/jwklijnsma/forgetube/releases/latest). The builds
+aren't signed with a store or developer certificate, so each system asks for
+confirmation the first time: [Install](https://jwklijnsma.github.io/forgetube/getting-started/install/).
 
-```sh
+## Build from source
+
+```bash
+git clone https://github.com/jwklijnsma/forgetube
+cd forgetube
+
+# Android: JDK 17, Android SDK 34, Gradle 8.7 or later
+gradle assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
+
+# macOS: Xcode command line tools
+desktop/macos/build.sh        # desktop/macos/build/Forgetube.app
+
+# Windows, from any OS: .NET SDK 8 or later
 cd desktop/windows
 dotnet publish -c Release -r win-x64 --self-contained true \
   -p:PublishSingleFile=true -p:EnableCompressionInSingleFile=true \
-  -p:IncludeNativeLibrariesForSelfExtract=true -o publish
-# → publish/Forgetube.exe (self-contained, no .NET install needed)
+  -p:IncludeNativeLibrariesForSelfExtract=true -o publish    # publish/Forgetube.exe
 ```
 
-WebView2 runtime is preinstalled on Windows 10/11.
+## Documentation
 
-## Project layout
+| | |
+|---|---|
+| [Install](https://jwklijnsma.github.io/forgetube/getting-started/install/) | downloads, first start, updating |
+| [Use it](https://jwklijnsma.github.io/forgetube/getting-started/usage/) | playing, searching, the recent list |
+| Build: [Android](https://jwklijnsma.github.io/forgetube/build/android/) · [macOS](https://jwklijnsma.github.io/forgetube/build/macos/) · [Windows](https://jwklijnsma.github.io/forgetube/build/windows/) | requirements and commands |
+| [Troubleshooting](https://jwklijnsma.github.io/forgetube/troubleshooting/) | an ad gets through, install warnings |
+| [How ad blocking works](https://jwklijnsma.github.io/forgetube/reference/ad-blocking/) | both layers, and how to add an entry |
+| [Releases and updates](https://jwklijnsma.github.io/forgetube/reference/releases/) | automatic releases, labels, Renovate |
 
+The docs are in [`docs/`](docs/), built with [Zensical](https://zensical.org). Preview locally:
+
+```bash
+pip install -r requirements-docs.txt && zensical serve
 ```
-app/                    Android app (Kotlin)
-  src/main/java/com/forgetube/
-    MainActivity.kt     URL bar + recent list
-    PlayerActivity.kt   WebView player
-    AdBlocker.kt        network blocklist
-    AdScript.kt         injected JS ad-hider / auto-skipper
-    YouTubeUrl.kt       link → video-id parsing
-    History.kt          watch history
-desktop/macos/          Swift WebKit client (+ build.sh)
-desktop/windows/        C# WPF WebView2 client
+
+## Layout
+
+```text
+app/                     Android client (Kotlin)
+desktop/macos/           macOS client (Swift) and build.sh
+desktop/windows/         Windows client (C#, WPF)
+docs/ zensical.toml      documentation site (Zensical)
+.github/workflows/       build, docs, release, auto-release, automerge, reviewdog, pr-issue
 ```
+
+> Forgetube is not affiliated with YouTube or Google.

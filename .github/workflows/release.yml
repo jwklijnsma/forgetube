@@ -1,0 +1,168 @@
+name: release
+
+# Tags a release of main and publishes a GitHub release with notes generated from
+# the merged PRs, with the Android, macOS and Windows builds attached. The tag is
+# only made on a commit that builds on all three platforms.
+#
+# Started by auto-release.yml (after your merged PRs, and weekly), or by hand:
+# Actions -> release -> Run workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: Version bump
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+      version:
+        description: Or an exact version X.Y.Z (overrides the bump)
+        type: string
+        required: false
+      dry_run:
+        description: Dry run (work out the version and notes, tag nothing)
+        type: boolean
+        default: false
+      only_if_changed:
+        description: Skip when main has no commits since the last release (auto-release)
+        type: boolean
+        default: false
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: ${{ (vars.SELF_HOSTED_RUNNER == 'true' && !github.event.pull_request.head.repo.fork) && fromJSON('["self-hosted","projects"]') || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    outputs:
+      skip: ${{ steps.next.outputs.skip }}
+      sha: ${{ steps.next.outputs.sha }}
+      tag: ${{ steps.next.outputs.tag }}
+      previous: ${{ steps.next.outputs.previous }}
+    steps:
+      - name: Release only from main
+        if: github.ref != 'refs/heads/main' && !inputs.dry_run
+        run: |
+          echo "::error::Releases are cut from main; you started this on ${GITHUB_REF_NAME}. (Dry runs may use any branch.)"
+          exit 1
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # The branch tip when the job starts, not when the run was queued: runs can
+          # wait for each other (concurrency), and an earlier one may have released.
+          ref: ${{ !inputs.dry_run && github.ref_name || '' }}
+          fetch-depth: 0
+
+      - name: Work out the next version
+        id: next
+        env:
+          BUMP: ${{ inputs.bump }}
+          EXACT: ${{ inputs.version }}
+          ONLY_IF_CHANGED: ${{ inputs.only_if_changed }}
+        run: |
+          set -euo pipefail
+          last=$(git describe --tags --abbrev=0 --match 'v[0-9]*.[0-9]*.[0-9]*' 2>/dev/null || true)
+          new=$(git rev-list --count "${last:+$last..}HEAD")
+          echo "Last release: ${last:-none}; commits since: $new" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "previous=$last" >> "$GITHUB_OUTPUT"
+          if [ "$ONLY_IF_CHANGED" = true ] && [ "$new" -eq 0 ]; then
+            echo "Nothing to release." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "skip=true" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+
+          cur=${last#v}; cur=${cur:-0.0.0}
+          IFS=. read -r ma mi pa <<< "$cur"
+          exact=${EXACT#v}
+          if [ -n "$exact" ]; then
+            [[ $exact =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must look like 1.2.3, got '$exact'"; exit 1; }
+            next=$exact
+          elif [ -z "$last" ]; then
+            next=1.0.0                       # first release; the apps already say 1.0
+          else
+            case $BUMP in
+              major) next="$((ma + 1)).0.0" ;;
+              minor) next="$ma.$((mi + 1)).0" ;;
+              *)     next="$ma.$mi.$((pa + 1))" ;;
+            esac
+          fi
+          if [ "$(printf '%s\n%s\n' "$cur" "$next" | sort -V | tail -1)" != "$next" ] || [ "$cur" = "$next" ]; then
+            echo "::error::$next is not higher than the current $cur"; exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$next" >/dev/null; then
+            echo "::error::tag v$next already exists"; exit 1
+          fi
+          echo "${last:-none} -> v$next" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "tag=v$next" >> "$GITHUB_OUTPUT"
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: plan
+    if: needs.plan.outputs.skip != 'true'
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ needs.plan.outputs.sha }}
+      version: ${{ needs.plan.outputs.tag }}
+
+  github:
+    needs: [plan, build]
+    if: needs.plan.outputs.skip != 'true'
+    runs-on: ${{ (vars.SELF_HOSTED_RUNNER == 'true' && !github.event.pull_request.head.repo.fork) && fromJSON('["self-hosted","projects"]') || 'ubuntu-latest' }}
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      SHA: ${{ needs.plan.outputs.sha }}
+      TAG: ${{ needs.plan.outputs.tag }}
+      PREV: ${{ needs.plan.outputs.previous }}
+      DRY_RUN: ${{ inputs.dry_run && 'true' || 'false' }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          pattern: forgetube-*
+          merge-multiple: true
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum -- * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Release notes
+        run: |
+          set -euo pipefail
+          args=(-f tag_name="$TAG" -f target_commitish="$SHA")
+          [ -n "$PREV" ] && args+=(-f previous_tag_name="$PREV")
+          gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" "${args[@]}" --jq .body > generated.md
+          {
+            echo "## Downloads"
+            echo
+            echo "| Platform | File |"
+            echo "|---|---|"
+            echo "| Android 7.0+ | \`Forgetube-$TAG-android.apk\` |"
+            echo "| macOS 13+ (Apple silicon and Intel) | \`Forgetube-$TAG-macos-universal.zip\` |"
+            echo "| Windows 10/11 (x64) | \`Forgetube-$TAG-windows-x64.exe\` |"
+            echo
+            echo "Docs: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
+            echo
+            cat generated.md
+          } > notes.md
+          cat notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Tag and create the GitHub release
+        if: env.DRY_RUN != 'true'
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Forgetube ${TAG#v}" --notes-file notes.md dist/*
+          echo "### Released $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Dry run
+        if: env.DRY_RUN == 'true'
+        run: |
+          echo "### Dry run: would release $TAG at ${SHA:0:7} (nothing tagged)" >> "$GITHUB_STEP_SUMMARY"
