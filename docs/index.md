@@ -34,6 +34,7 @@ and no server: everything happens on your device.
 | **Ad hiding and skipping** | A script hides ad boxes and clicks "Skip ad" as soon as it appears |
 | **One input field** | A link or video ID plays; anything else is a search |
 | **Recent list** | The last 30 videos you opened, stored on the device |
+| **Updates** | Each app offers a new release when it starts, and installs it when you agree |
 | **Android link handling** | Open `youtube.com` and `youtu.be` links from other apps |
 
 ## The big picture

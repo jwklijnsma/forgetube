@@ -33,6 +33,32 @@ still goes out with the next one.
 exact version. **Dry run** builds everything and shows the notes, but tags and
 publishes nothing.
 
+## Android signing key
+
+Android only installs an update that is signed with the same key as the installed
+app. Set this up once, before the first release with the updater. Until then, every
+release gets a throwaway key and the app can't update itself on Android.
+
+```bash
+keytool -genkeypair -keystore forgetube.jks -storetype PKCS12 \
+  -alias forgetube -keyalg RSA -keysize 4096 -validity 10000 -dname CN=Forgetube
+base64 < forgetube.jks | gh secret set ANDROID_KEYSTORE_BASE64 --repo jwklijnsma/forgetube
+gh secret set ANDROID_KEYSTORE_PASSWORD --repo jwklijnsma/forgetube
+```
+
+`keytool` asks you to choose a password; the last command asks for the same one.
+
+!!! warning
+    Keep a backup of `forgetube.jks` and its password outside GitHub. If you lose
+    them, everybody has to uninstall the app to get the next version. Never commit
+    the file.
+
+## How the apps update
+
+The apps ask GitHub which release is the latest. They download the file for their
+platform and compare it with `SHA256SUMS.txt`. Keep the file names in
+`build.yml` as they are: installed apps look for exactly those names.
+
 ## Dependency updates
 
 The [Mend Renovate GitHub App](https://github.com/apps/renovate) opens pull

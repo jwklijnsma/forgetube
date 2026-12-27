@@ -24,6 +24,7 @@ link, video ID or search ─► Forgetube ─► web view ─► youtube.com
 - **One input field** — paste a link or a video ID to play it, or type words to search.
 - **Recent list** — the last 30 videos you opened, kept on the device only.
 - **Opens YouTube links** — on Android, Forgetube can handle links from other apps.
+- **Updates itself** — each app checks for a new release when it starts, and asks first.
 - **Small** — no account, no server, no third-party libraries except WebView2 on Windows.
 
 | Platform | Built with | Needs | Source |
@@ -31,9 +32,6 @@ link, video ID or search ─► Forgetube ─► web view ─► youtube.com
 | Android | Kotlin, `WebView` | Android 7.0 or later | [`app/`](app/) |
 | macOS | Swift, `WKWebView` | macOS 13 or later, Apple silicon or Intel | [`desktop/macos/`](desktop/macos/) |
 | Windows | C#, WPF, WebView2 | Windows 10 or 11, x64 | [`desktop/windows/`](desktop/windows/) |
-
-> **Windows:** the client builds, but its window stays empty for now. See
-> [Troubleshooting](https://jwklijnsma.github.io/forgetube/troubleshooting/#windows-the-window-stays-empty).
 
 ## Install
 
