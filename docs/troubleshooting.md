@@ -14,10 +14,12 @@ The blocklist matches parts of an address, such as `/ads/`, so it can also stop 
 request that isn't an ad. Open the same page in a normal browser. If it works
 there, open an issue with the address.
 
-## Android: "App not installed" when updating
+## Android: "The new version is signed with a different key"
 
-Each build has a different debug key. Uninstall the old version, then install
-the new one.
+Android only updates an app with a version signed with the same key. Uninstall
+Forgetube, then install the new version from the
+[latest release](https://github.com/jwklijnsma/forgetube/releases/latest). This
+happens once when you come from 1.0.1 or earlier.
 
 ## Android: links still open in the YouTube app
 
@@ -30,9 +32,9 @@ turn off **Open supported links** for the YouTube app.
 The app isn't notarized. Choose **System Settings › Privacy & Security › Open
 Anyway**.
 
-## Windows: the window stays empty
+## macOS or Windows: the update fails
 
-This is a known problem in the current code, not in your setup. `MainWindow.cs`
-creates the address bar and the web view but never adds them to the window. Its
-request blocking also has no resource filter yet, so it would not see any
-requests. Use the Android or macOS client until this is fixed.
+Forgetube has to be able to write to the folder it is in. On macOS, move it to
+**Applications**. On Windows, move the `.exe` out of a protected folder such as
+`Program Files`. You can always install the
+[latest release](https://github.com/jwklijnsma/forgetube/releases/latest) by hand.

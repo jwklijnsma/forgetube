@@ -7,10 +7,10 @@ rm -rf build
 mkdir -p build
 
 echo "Compiling (arm64)…"
-swiftc -O -target arm64-apple-macos13.0 main.swift -o build/Forgetube-arm64
+swiftc -O -target arm64-apple-macos13.0 main.swift Updater.swift -o build/Forgetube-arm64
 
 echo "Compiling (x86_64)…"
-swiftc -O -target x86_64-apple-macos13.0 main.swift -o build/Forgetube-x86_64
+swiftc -O -target x86_64-apple-macos13.0 main.swift Updater.swift -o build/Forgetube-x86_64
 
 echo "Bundling…"
 lipo -create build/Forgetube-arm64 build/Forgetube-x86_64 -output build/Forgetube

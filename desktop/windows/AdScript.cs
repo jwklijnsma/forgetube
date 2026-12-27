@@ -70,7 +70,7 @@ public static class AdScript
     hideAds();
 
     var observer = new MutationObserver(function () { hideAds(); });
-    observer.observe(document.documentElement, {
+    observer.observe(document, {
         childList: true,
         subtree: true
     });

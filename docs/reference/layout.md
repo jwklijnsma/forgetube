@@ -10,14 +10,18 @@ app/                              Android client
     AdScript.kt                   script that hides and skips ads
     YouTubeUrl.kt                 recognises links and video IDs
     History.kt                    recent list
+    Updater.kt Release.kt         updates from GitHub releases
 desktop/macos/
-  main.swift                      the whole macOS client
+  main.swift                      the macOS client
+  Updater.swift                   updates from GitHub releases
   build.sh                        builds the universal app
 desktop/windows/
   MainWindow.cs                   window, address bar and web view
   AdBlocker.cs AdScript.cs        same lists as Android
   YouTubeUrl.cs History.cs        same behaviour as Android
+  Updater.cs                      updates from GitHub releases
 tests/adblock/                    ad blocking tests
+tests/updater/                    update tests for macOS and Windows
 docs/  zensical.toml              this site
 .github/workflows/                GitHub Actions
 ```

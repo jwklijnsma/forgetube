@@ -10,9 +10,9 @@ android {
         applicationId = "com.forgetube"
         minSdk = 24
         targetSdk = 34
-        // The release workflow passes these with -P; a local build is 1 / 1.0
+        // The release workflow passes these with -P; 0.0.0 is a local build, which never updates itself
         versionCode = (project.findProperty("forgetubeVersionCode") as String?)?.toInt() ?: 1
-        versionName = project.findProperty("forgetubeVersionName") as String? ?: "1.0"
+        versionName = project.findProperty("forgetubeVersionName") as String? ?: "0.0.0"
     }
 
     buildTypes {
@@ -25,4 +25,8 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
+
+dependencies {
+    testImplementation("junit:junit:4.13.2")
 }

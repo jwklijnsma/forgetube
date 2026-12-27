@@ -16,7 +16,7 @@ A request is an ad when its address contains one of these:
 |---|---|
 | Android | `shouldInterceptRequest` in the `WebView` returns an empty response |
 | macOS | a `WKContentRuleList`, applied by WebKit itself |
-| Windows | meant to use WebView2's `WebResourceRequested` and answer with an empty 204; [not working yet](../troubleshooting.md#windows-the-window-stays-empty) |
+| Windows | WebView2's `WebResourceRequested` answers with an empty 204 |
 
 ## 2. The script in the page
 

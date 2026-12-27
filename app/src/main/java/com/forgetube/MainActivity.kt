@@ -40,6 +40,7 @@ class MainActivity : Activity() {
         }
 
         handleViewIntent(intent)
+        Updater(this).checkOnce()
     }
 
     override fun onResume() {

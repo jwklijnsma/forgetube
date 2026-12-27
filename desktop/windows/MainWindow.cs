@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -97,6 +99,10 @@ public class MainWindow : Window
         Grid.SetColumn(clearBtn, 4);
         bar.Children.Add(clearBtn);
 
+        grid.Children.Add(bar);
+        Grid.SetRow(_webView, 1);
+        grid.Children.Add(_webView);
+
         Content = grid;
     }
 
@@ -131,6 +137,8 @@ public class MainWindow : Window
 
         // Network-level ad blocking: answer matching requests with an empty
         // 204 response so nothing is ever fetched from the ad servers.
+        _webView.CoreWebView2.AddWebResourceRequestedFilter(
+            "*", CoreWebView2WebResourceContext.All);
         _webView.CoreWebView2.WebResourceRequested += (_, args) =>
         {
             if (AdBlocker.IsAd(args.Request.Uri))
@@ -147,6 +155,34 @@ public class MainWindow : Window
 
         RefreshRecent();
         Navigate("https://www.youtube.com");
+        await CheckForUpdateAsync();
+    }
+
+    /// <summary>Runs at every start, and only speaks up when there is a new version.</summary>
+    private async Task CheckForUpdateAsync()
+    {
+        var current = (Assembly.GetExecutingAssembly()
+            .GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? "").Split('+')[0];
+        string? latest;
+        try { latest = await Updater.LatestVersionAsync(); }
+        catch { return; /* no connection */ }
+        if (latest == null || !Updater.IsNewer(latest, current)) return;
+
+        if (MessageBox.Show(this, $"You have version {current}. Update and restart now?",
+                $"Forgetube {latest} is available", MessageBoxButton.YesNo) != MessageBoxResult.Yes) return;
+        Title = "Forgetube – downloading update…";
+        try
+        {
+            Updater.Start(await Updater.DownloadAsync(latest), Environment.ProcessPath!);
+            Close();
+        }
+        catch (Exception e)
+        {
+            Title = "Forgetube";
+            if (MessageBox.Show(this, $"{e.Message}\n\nOpen the download page?", "Update failed",
+                    MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                Process.Start(new ProcessStartInfo(Updater.ReleasePage) { UseShellExecute = true });
+        }
     }
 
     private void Play()

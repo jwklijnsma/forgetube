@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Tests desktop/windows/Updater.cs. It uses no Windows code, so this runs anywhere: dotnet run -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- The version of the SDK that runs it, so there is nothing to download -->
+    <TargetFramework>net$([System.Environment]::Version.Major).0</TargetFramework>
+    <!-- Set here, or the VERSION variable of the workflow is used -->
+    <Version>0.0.0</Version>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="../../../desktop/windows/Updater.cs" />
+  </ItemGroup>
+
+</Project>

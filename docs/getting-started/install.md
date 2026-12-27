@@ -20,18 +20,13 @@ opened it with. Or install it from a computer:
 adb install Forgetube-vX.Y.Z-android.apk
 ```
 
-!!! warning "Updating"
-    The APK is signed with a debug key that is different for every build, so
-    Android refuses to install a new version over the old one. Uninstall
-    Forgetube first; this also clears the recent list.
-
 ## macOS
 
 1. Unzip the file and move `Forgetube.app` to **Applications**.
 2. Open it. macOS blocks it, because it isn't notarized by Apple.
 3. Go to **System Settings › Privacy & Security** and choose **Open Anyway**.
 
-You only do this once per version.
+You only do this for the version you download yourself; updates from the app don't ask again.
 
 ## Windows
 
@@ -40,6 +35,21 @@ shows a warning, choose **More info › Run anyway**. The app needs the WebView2
 runtime, which comes with Windows 11 and most Windows 10 systems. If it is
 missing, get it from [Microsoft](https://developer.microsoft.com/microsoft-edge/webview2/).
 
-!!! warning
-    The Windows window currently stays empty. See
-    [Troubleshooting](../troubleshooting.md#windows-the-window-stays-empty).
+## Updates
+
+Forgetube looks for a new release every time it starts. If there is one, it asks
+whether to update; nothing happens until you agree. On macOS you can also choose
+**Forgetube › Check for Updates…**.
+
+| Platform | What happens |
+|---|---|
+| Android | downloads the APK, then Android asks you to confirm. The first time, also allow Forgetube to install apps |
+| macOS | replaces the app and restarts it. The app has to be in **Applications**, or another folder you can write to |
+| Windows | replaces the `.exe` and restarts it. The folder it is in has to be writable |
+
+Each download is checked against the checksum in the release. The check asks GitHub
+for the latest version and sends nothing about you or what you watch.
+
+!!! note "Coming from 1.0.1 or earlier"
+    Those versions can't update themselves. Install the next one by hand, once. On
+    Android, uninstall the old version first; this also clears the recent list.
