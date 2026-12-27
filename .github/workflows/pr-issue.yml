@@ -49,6 +49,7 @@ jobs:
             while IFS=$'\t' read -r number author title; do
               found=$(printf '%s\n' "$issues" | awk -v n="$number" '$3 == n { print $1, $2; exit }')
               if [ -z "$found" ]; then
+                # shellcheck disable=SC2016  # the backticks are literal
                 body=$(printf 'Tracks pull request #%s by `%s`.\n\n<!-- pr-issue:%s -->' "$number" "$author" "$number")
                 gh issue create --title "PR #$number: $title" --label pr-tracking --body "$body"
               elif [ "${found#* }" = closed ]; then
