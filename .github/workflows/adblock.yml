@@ -1,0 +1,154 @@
+name: Ad blocking
+
+# Tests that ads are still blocked.
+#   offline  the lists and the script of all clients, on a local test page
+#   live     the real YouTube, every day and on pull requests that touch ad blocking
+#   report   opens one issue when the live test fails and assigns it to Copilot, which
+#            opens a pull request with a fix. Closes the issue when ads are blocked again.
+#
+# Copilot needs the repository secret COPILOT_TOKEN (see docs/reference/ad-blocking-tests.md).
+# Without it the issue is still opened, but nobody is assigned.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: adblock-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  offline:
+    name: adblock-offline
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+      - run: pip install -q -r requirements-test.txt
+      - run: playwright install --with-deps --only-shell chromium
+      - run: pytest -q tests/adblock
+
+  live:
+    name: adblock-live
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      status: ${{ steps.test.outputs.status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+      - name: Does this change touch ad blocking?
+        id: need
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          changed=$(git diff --name-only HEAD^1 HEAD)
+          if [[ $EVENT == schedule || $EVENT == workflow_dispatch ]] ||
+             grep -qE '(AdBlocker|AdScript)\.|main\.swift$|^tests/adblock/|^requirements-test\.txt$|adblock\.yml$' <<< "$changed"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "No, skipping the live test." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        if: steps.need.outputs.run == 'true'
+        with:
+          python-version: "3.15"
+          cache: pip
+          cache-dependency-path: requirements-test.txt
+      - if: steps.need.outputs.run == 'true'
+        run: |
+          pip install -q -r requirements-test.txt
+          playwright install --with-deps --only-shell chromium
+      - name: Test against YouTube
+        id: test
+        if: steps.need.outputs.run == 'true'
+        run: python tests/adblock/live.py report.md
+      - name: Summary
+        if: always() && steps.test.outputs.status != ''
+        run: cat report.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always() && steps.test.outputs.status != ''
+        with:
+          name: adblock-report
+          path: report.md
+
+  report:
+    name: adblock-report
+    needs: live
+    if: >-
+      always() && github.ref == 'refs/heads/main'
+      && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')
+      && (needs.live.outputs.status == 'broken' || needs.live.outputs.status == 'ok')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    concurrency:
+      group: adblock-report
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      STATUS: ${{ needs.live.outputs.status }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: adblock-report
+          path: result
+      - name: Open, update or close the issue
+        id: issue
+        run: |
+          set -euo pipefail
+          gh label create adblock-broken --color d93f0b --description "Ads get through" --force
+          number=$(gh issue list --label adblock-broken --state open --limit 1 --json number --jq '.[0].number // empty')
+          if [ "$STATUS" = ok ]; then
+            [ -z "$number" ] || gh issue close "$number" --reason completed --comment "Ads are blocked again: $RUN_URL"
+            exit 0
+          fi
+          { cat result/report.md; echo; echo "Test run: $RUN_URL"; echo; cat .github/adblock-issue.md; } > body.md
+          if [ -z "$number" ]; then
+            url=$(gh issue create --title "Ads get through on YouTube" --label adblock-broken --body-file body.md)
+            number=${url##*/}
+          else
+            gh issue edit "$number" --body-file body.md
+          fi
+          echo "Issue #$number" >> "$GITHUB_STEP_SUMMARY"
+          echo "number=$number" >> "$GITHUB_OUTPUT"
+      - name: Assign it to Copilot
+        if: steps.issue.outputs.number != ''
+        env:
+          COPILOT_TOKEN: ${{ secrets.COPILOT_TOKEN }}
+          NUMBER: ${{ steps.issue.outputs.number }}
+        run: |
+          set -euo pipefail
+          copilot='[.assignees[].login | select(ascii_downcase | startswith("copilot"))] | length'
+          if [ "$(gh api "repos/$GH_REPO/issues/$NUMBER" --jq "$copilot")" != 0 ]; then
+            echo "Copilot already has this issue." | tee -a "$GITHUB_STEP_SUMMARY"; exit 0
+          fi
+          if [ -z "$COPILOT_TOKEN" ]; then
+            echo "::warning title=Copilot not assigned::The secret COPILOT_TOKEN is not set. Assign issue #$NUMBER by hand."; exit 0
+          fi
+          # Copilot can only be assigned with a user's token, not with GITHUB_TOKEN.
+          jq -n --arg repo "$GH_REPO" \
+            '{assignees: ["copilot-swe-agent[bot]"], agent_assignment: {target_repo: $repo, base_branch: "main"}}' > assign.json
+          GH_TOKEN=$COPILOT_TOKEN gh api -X POST "repos/$GH_REPO/issues/$NUMBER/assignees" --input assign.json > answer.json
+          # GitHub ignores an assignee it can't assign instead of returning an error.
+          if [ "$(jq "$copilot" answer.json)" = 0 ]; then
+            echo "::error title=Copilot not assigned::GitHub did not accept Copilot for issue #$NUMBER. Is the Copilot cloud agent enabled for this repository?"; exit 1
+          fi
+          echo "Assigned to Copilot." | tee -a "$GITHUB_STEP_SUMMARY"

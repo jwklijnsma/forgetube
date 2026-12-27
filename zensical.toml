@@ -26,6 +26,7 @@ nav = [
   { "Troubleshooting" = "troubleshooting.md" },
   { "Reference" = [
     { "How ad blocking works" = "reference/ad-blocking.md" },
+    { "Ad blocking tests" = "reference/ad-blocking-tests.md" },
     { "Repository layout" = "reference/layout.md" },
     { "Releases and updates" = "reference/releases.md" },
   ] },

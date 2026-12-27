@@ -17,6 +17,7 @@ desktop/windows/
   MainWindow.cs                   window, address bar and web view
   AdBlocker.cs AdScript.cs        same lists as Android
   YouTubeUrl.cs History.cs        same behaviour as Android
+tests/adblock/                    ad blocking tests
 docs/  zensical.toml              this site
 .github/workflows/                GitHub Actions
 ```
@@ -26,8 +27,10 @@ docs/  zensical.toml              this site
 | Workflow | Does |
 |---|---|
 | `build.yml` | builds all three clients on every pull request and push to `main` |
+| `adblock.yml` | [tests ad blocking](ad-blocking-tests.md); opens an issue for Copilot when ads get through |
+| `copilot-setup-steps.yml` | prepares the machine Copilot works on |
 | `docs.yml` | builds this site and publishes it from `main` |
-| `reviewdog.yml` | actionlint, shellcheck and yamllint as review comments |
+| `reviewdog.yml` | actionlint, shellcheck, ruff and yamllint as review comments |
 | `release.yml` | builds, tags and publishes a release |
 | `auto-release.yml` | starts a release after a merged pull request, and weekly |
 | `automerge.yml` | merges small dependency updates when every check passes |
