@@ -47,7 +47,7 @@ confirmation the first time: [Install](https://jwklijnsma.github.io/forgetube/ge
 git clone https://github.com/jwklijnsma/forgetube
 cd forgetube
 
-# Android: JDK 17, Android SDK 34, Gradle 8.7 or later
+# Android: JDK 17 or later, Android SDK 34, Gradle 9
 gradle assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
 
 # macOS: Xcode command line tools
