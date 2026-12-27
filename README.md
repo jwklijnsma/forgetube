@@ -1,6 +1,7 @@
 # Forgetube — YouTube without the ads
 
 [![Build](https://github.com/jwklijnsma/forgetube/actions/workflows/build.yml/badge.svg)](https://github.com/jwklijnsma/forgetube/actions/workflows/build.yml)
+[![Ad blocking](https://github.com/jwklijnsma/forgetube/actions/workflows/adblock.yml/badge.svg)](https://github.com/jwklijnsma/forgetube/actions/workflows/adblock.yml)
 [![Docs](https://github.com/jwklijnsma/forgetube/actions/workflows/docs.yml/badge.svg)](https://jwklijnsma.github.io/forgetube/)
 [![Release](https://img.shields.io/github/v/release/jwklijnsma/forgetube?sort=semver)](https://github.com/jwklijnsma/forgetube/releases)
 
@@ -69,6 +70,7 @@ dotnet publish -c Release -r win-x64 --self-contained true \
 | Build: [Android](https://jwklijnsma.github.io/forgetube/build/android/) · [macOS](https://jwklijnsma.github.io/forgetube/build/macos/) · [Windows](https://jwklijnsma.github.io/forgetube/build/windows/) | requirements and commands |
 | [Troubleshooting](https://jwklijnsma.github.io/forgetube/troubleshooting/) | an ad gets through, install warnings |
 | [How ad blocking works](https://jwklijnsma.github.io/forgetube/reference/ad-blocking/) | both layers, and how to add an entry |
+| [Ad blocking tests](https://jwklijnsma.github.io/forgetube/reference/ad-blocking-tests/) | the daily test, and how Copilot fixes what breaks |
 | [Releases and updates](https://jwklijnsma.github.io/forgetube/reference/releases/) | automatic releases, labels, Renovate |
 
 The docs are in [`docs/`](docs/), built with [Zensical](https://zensical.org). Preview locally:
@@ -83,8 +85,9 @@ pip install -r requirements-docs.txt && zensical serve
 app/                     Android client (Kotlin)
 desktop/macos/           macOS client (Swift) and build.sh
 desktop/windows/         Windows client (C#, WPF)
+tests/adblock/           ad blocking tests
 docs/ zensical.toml      documentation site (Zensical)
-.github/workflows/       build, docs, release, auto-release, automerge, reviewdog, pr-issue
+.github/workflows/       build, adblock, docs, release, auto-release, automerge, reviewdog, pr-issue
 ```
 
 > Forgetube is not affiliated with YouTube or Google.

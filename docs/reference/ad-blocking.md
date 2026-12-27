@@ -46,4 +46,5 @@ There is no shared list: add the entry for every client.
 
 Add a host to `blockedHosts`, a part of an address to `blockedKeywords`, or a CSS
 selector to `AD_SELECTORS`. Write hosts and keywords in lower case; a short
-keyword quickly matches too much.
+keyword quickly matches too much. The [tests](ad-blocking-tests.md) check that all
+clients have the same entries.
