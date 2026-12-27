@@ -1,6 +1,6 @@
 # How ad blocking works
 
-Forgetube has two layers. All three clients carry the same lists.
+Forgetube has two layers. All four clients carry the same lists.
 
 ## 1. Request blocking
 
@@ -17,6 +17,7 @@ A request is an ad when its address contains one of these:
 | Android | `shouldInterceptRequest` in the `WebView` returns an empty response |
 | macOS | a `WKContentRuleList`, applied by WebKit itself |
 | Windows | WebView2's `WebResourceRequested` answers with an empty 204 |
+| Linux | a `UserContentFilter`, applied by WebKit itself |
 
 ## 2. The script in the page
 
@@ -27,7 +28,7 @@ enough. A script runs in every page and:
 - clicks visible skip buttons;
 - does this again on every change to the page, and once a second to be sure.
 
-On macOS and Windows the script is injected before the page loads; on Android
+On macOS, Windows and Linux the script is injected before the page loads; on Android
 when the page has finished loading.
 
 !!! note
@@ -43,8 +44,10 @@ There is no shared list: add the entry for every client.
 | Android | `AdBlocker.kt` | `AdScript.kt` |
 | macOS | `AdBlocker` in `main.swift` | `AdScript` in `main.swift` |
 | Windows | `AdBlocker.cs` | `AdScript.cs` |
+| Linux | `adblock.py` | `adblock.py` |
 
-Add a host to `blockedHosts`, a part of an address to `blockedKeywords`, or a CSS
+Add a host to `blockedHosts`, a part of an address to `blockedKeywords`
+(`BLOCKED_HOSTS` and `BLOCKED_KEYWORDS` on Linux), or a CSS
 selector to `AD_SELECTORS`. Write hosts and keywords in lower case; a short
 keyword quickly matches too much. The [tests](ad-blocking-tests.md) check that all
 clients have the same entries.

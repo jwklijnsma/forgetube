@@ -5,7 +5,7 @@
 
 [project]
 site_name = "Forgetube"
-site_description = "YouTube without the ads, on Android, macOS and Windows"
+site_description = "YouTube without the ads, on Android, macOS, Windows and Linux"
 site_url = "https://jwklijnsma.github.io/forgetube/"
 repo_url = "https://github.com/jwklijnsma/forgetube"
 repo_name = "jwklijnsma/forgetube"
@@ -22,6 +22,7 @@ nav = [
     { "Android" = "build/android.md" },
     { "macOS" = "build/macos.md" },
     { "Windows" = "build/windows.md" },
+    { "Linux" = "build/linux.md" },
   ] },
   { "Troubleshooting" = "troubleshooting.md" },
   { "Reference" = [

@@ -10,6 +10,7 @@ ANDROID = "app/src/main/java/com/forgetube"
 SOURCES = {
     "android": (f"{ANDROID}/AdBlocker.kt", f"{ANDROID}/AdScript.kt"),
     "macos": ("desktop/macos/main.swift", "desktop/macos/main.swift"),
+    "linux": ("desktop/linux/forgetube/adblock.py", "desktop/linux/forgetube/adblock.py"),
     "windows": ("desktop/windows/AdBlocker.cs", "desktop/windows/AdScript.cs"),
 }
 
@@ -43,4 +44,4 @@ def _script(source: str) -> str:
 
 def load(name: str) -> Client:
     blocker, script = ((ROOT / path).read_text(encoding="utf-8") for path in SOURCES[name])
-    return Client(_strings(blocker, "blockedHosts"), _strings(blocker, "blockedKeywords"), _script(script))
+    return Client(_strings(blocker, "blocked_?hosts"), _strings(blocker, "blocked_?keywords"), _script(script))

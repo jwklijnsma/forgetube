@@ -1,8 +1,8 @@
 name: release
 
 # Tags a release of main and publishes a GitHub release with notes generated from
-# the merged PRs, with the Android, macOS and Windows builds attached. The tag is
-# only made on a commit that builds on all three platforms.
+# the merged PRs, with the Android, macOS, Windows and Linux builds attached. The
+# tag is only made on a commit that builds on all platforms.
 #
 # Started by auto-release.yml (after your merged PRs, and weekly), or by hand:
 # Actions -> release -> Run workflow.
@@ -118,6 +118,7 @@ jobs:
     timeout-minutes: 120
     permissions:
       contents: write
+      actions: write      # start docs.yml
     env:
       GH_TOKEN: ${{ github.token }}
       SHA: ${{ needs.plan.outputs.sha }}
@@ -151,6 +152,8 @@ jobs:
             echo "| Android 7.0+ | \`Forgetube-$TAG-android.apk\` |"
             echo "| macOS 13+ (Apple silicon and Intel) | \`Forgetube-$TAG-macos-universal.zip\` |"
             echo "| Windows 10/11 (x64) | \`Forgetube-$TAG-windows-x64.exe\` |"
+            echo "| Debian 12+, Ubuntu 24.04+ | \`Forgetube-$TAG-linux.deb\` |"
+            echo "| Fedora | \`Forgetube-$TAG-linux.rpm\` |"
             echo
             echo "Docs: https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}/"
             echo
@@ -164,6 +167,11 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/git/refs" -f ref="refs/tags/$TAG" -f sha="$SHA" >/dev/null
           gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --verify-tag --title "Forgetube ${TAG#v}" --notes-file notes.md dist/*
           echo "### Released $TAG" >> "$GITHUB_STEP_SUMMARY"
+
+      # The apt and dnf repository is part of the site.
+      - name: Publish the Linux repository
+        if: env.DRY_RUN != 'true'
+        run: gh workflow run docs.yml --repo "$GITHUB_REPOSITORY" --ref main
 
       - name: Dry run
         if: env.DRY_RUN == 'true'

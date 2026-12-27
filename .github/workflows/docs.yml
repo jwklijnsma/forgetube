@@ -1,14 +1,15 @@
 name: Docs
 
 # Builds the Zensical site on every push / PR that touches the docs, and
-# publishes it to GitHub Pages from main.
+# publishes it to GitHub Pages from main. The apt and dnf repository with the packages
+# of the latest release is part of the site; release.yml starts this workflow for that.
 # One-time setup: repo > Settings > Pages > Source: "GitHub Actions".
 on:
   push:
     branches: [main]
-    paths: [docs/**, zensical.toml, requirements-docs.txt, .github/workflows/docs.yml]
+    paths: [docs/**, zensical.toml, requirements-docs.txt, .github/workflows/docs.yml, desktop/linux/repository.sh]
   pull_request:
-    paths: [docs/**, zensical.toml, requirements-docs.txt, .github/workflows/docs.yml]
+    paths: [docs/**, zensical.toml, requirements-docs.txt, .github/workflows/docs.yml, desktop/linux/repository.sh]
   workflow_dispatch:
 
 permissions:
@@ -20,7 +21,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ${{ (vars.SELF_HOSTED_RUNNER == 'true' && !github.event.pull_request.head.repo.fork) && fromJSON('["self-hosted","projects"]') || 'ubuntu-latest' }}
+    runs-on: ubuntu-latest      # the Linux repository needs packages from apt
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -35,6 +36,28 @@ jobs:
           "$RUNNER_TEMP/venv/bin/pip" install -q -r requirements-docs.txt
       # --strict: fail on warnings such as links to missing pages or anchors
       - run: '"$RUNNER_TEMP/venv/bin/zensical" build --clean --strict'
+      - name: Add the Linux repository
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO_KEY: ${{ secrets.LINUX_REPO_GPG_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$REPO_KEY" ]; then
+            echo "::warning title=No Linux repository::The secret LINUX_REPO_GPG_KEY is not set, so there is no apt and dnf repository. See docs/reference/releases.md."
+            exit 0
+          fi
+          mkdir packages
+          gh release download --repo "$GITHUB_REPOSITORY" --pattern '*-linux.deb' --pattern '*-linux.rpm' --dir packages || {
+            echo "::warning title=No Linux repository::The latest release has no Linux packages."; exit 0; }
+          sudo apt-get update -q
+          sudo apt-get install -y -q rpm createrepo-c apt-utils
+          GNUPGHOME=$(mktemp -d); export GNUPGHOME
+          trap 'rm -rf "$GNUPGHOME"' EXIT
+          gpg --batch --quiet --import <<< "$REPO_KEY"
+          key=$(gpg --list-secret-keys --with-colons | awk -F: '$1 == "fpr" { print $10; exit }')
+          desktop/linux/repository.sh packages site \
+            "https://${GITHUB_REPOSITORY_OWNER,,}.github.io/${GITHUB_REPOSITORY#*/}" "$key"
       - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
         if: github.event_name != 'pull_request'
         with:

@@ -31,6 +31,7 @@ The list stays on the device:
 | Android | the app's private storage |
 | macOS | the app's `UserDefaults` |
 | Windows | `%LOCALAPPDATA%\Forgetube\history.txt` |
+| Linux | `~/.local/share/forgetube/history.txt` |
 
 ## Android
 
