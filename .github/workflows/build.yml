@@ -131,7 +131,9 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - name: Test the updater
-        run: dotnet run --project tests/updater/windows
+        run: |
+          dotnet build tests/updater/windows
+          dotnet run --no-build --project tests/updater/windows
       - name: Build the exe
         working-directory: desktop/windows
         run: |
