@@ -131,10 +131,7 @@ jobs:
         with:
           dotnet-version: 11.0.x
       - name: Test the updater
-        run: |
-          dotnet restore tests/updater/windows || { echo DIAG; jq -c '.logs, .project.frameworks' tests/updater/windows/obj/project.assets.json; ls -la tests/updater/windows/obj; }
-          dotnet restore tests/updater/windows -p:NuGetAudit=false && echo DIAG without audit works
-          dotnet run --project tests/updater/windows
+        run: dotnet run --project tests/updater/windows
       - name: Build the exe
         working-directory: desktop/windows
         run: |
