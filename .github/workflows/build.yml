@@ -86,6 +86,7 @@ jobs:
           "$tools/zipalign" -f 4 app/build/outputs/apk/release/app-release-unsigned.apk "$apk"
           "$tools/apksigner" sign --ks "$key" --ks-pass env:KEYSTORE_PASSWORD --v4-signing-enabled false "$apk"
           "$tools/apksigner" verify --print-certs "$apk"
+          unzip -l "$apk" assets/subscriptions.js     # fails when the script is not in the app
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: forgetube-android
