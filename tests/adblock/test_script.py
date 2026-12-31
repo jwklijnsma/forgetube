@@ -12,6 +12,7 @@ PAGE = """<!doctype html><title>fixture</title>
 <div id="masthead-ad">ad</div>
 <ytd-ad-slot-renderer style="display:block">ad</ytd-ad-slot-renderer>
 <button id="label" aria-label="Skip ad" onclick="clicks('label')">x</button>
+<input id="search"><button aria-label="Skip navigation" onclick="clicks('navigation'); this.focus()">Skip navigation</button>
 <button id="like" onclick="clicks('like')">Like</button>
 <p id="title">A video</p>
 <img src="https://pagead2.googlesyndication.com/pagead/banner.png">
@@ -66,6 +67,16 @@ def test_skip_is_clicked_and_other_buttons_are_not(opened):
     clicked = page.evaluate("clicked")
     assert "label" in clicked
     assert "like" not in clicked
+
+
+def test_the_search_box_keeps_the_cursor(opened):
+    # YouTube has a hidden "Skip navigation" button. Clicking it takes the cursor out of the search box.
+    page, _ = opened
+    page.locator("#search").click()
+    page.wait_for_timeout(1500)     # the script runs once a second
+    page.keyboard.type("bunny")
+    assert page.locator("#search").input_value() == "bunny"
+    assert "navigation" not in page.evaluate("clicked")
 
 
 def test_script_survives_running_before_the_page_exists(browser):

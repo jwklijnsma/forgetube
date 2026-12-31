@@ -32,8 +32,9 @@ On macOS, Windows and Linux the script is injected before the page loads; on And
 when the page has finished loading.
 
 !!! note
-    The script clicks any visible button whose label contains "skip", not only
-    those on ads.
+    The script only clicks YouTube's own skip buttons and buttons that say "skip ad".
+    Don't widen that to "skip": YouTube also has a "Skip navigation" button, which
+    takes the cursor out of the search box.
 
 ## Add an entry
 
