@@ -52,6 +52,12 @@
         android:layout_marginTop="4dp"
         android:text="@string/search_youtube" />
 
+    <Button
+        android:id="@+id/btn_subscriptions"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="@string/subscriptions" />
+
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"

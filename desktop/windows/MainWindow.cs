@@ -134,6 +134,11 @@ public class MainWindow : Window
         // Inject the ad-hiding / auto-skip script before any page script runs.
         await _webView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(
             AdScript.Javascript);
+        using (var script = new StreamReader(
+            Assembly.GetExecutingAssembly().GetManifestResourceStream("subscriptions.js")!))
+        {
+            await _webView.CoreWebView2.AddScriptToExecuteOnDocumentCreatedAsync(await script.ReadToEndAsync());
+        }
 
         // Network-level ad blocking: answer matching requests with an empty
         // 204 response so nothing is ever fetched from the ad servers.

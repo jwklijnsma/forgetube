@@ -34,6 +34,7 @@ class MainActivity : Activity() {
 
         findViewById<Button>(R.id.btn_play).setOnClickListener { playInput() }
         findViewById<Button>(R.id.btn_search).setOnClickListener { searchInput() }
+        findViewById<Button>(R.id.btn_subscriptions).setOnClickListener { openPlayer(YouTubeUrl.SUBSCRIPTIONS) }
         findViewById<Button>(R.id.btn_clear).setOnClickListener {
             history.clear()
             refreshHistory()

@@ -251,6 +251,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                 forMainFrameOnly: false
             )
         )
+        if let file = Bundle.main.url(forResource: "subscriptions", withExtension: "js"),
+           let script = try? String(contentsOf: file, encoding: .utf8) {
+            config.userContentController.addUserScript(
+                WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            )
+        }
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self

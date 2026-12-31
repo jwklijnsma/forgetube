@@ -5,6 +5,7 @@
     <string name="input_hint">YouTube link, video ID or search…</string>
     <string name="play">Play</string>
     <string name="search_youtube">Search YouTube</string>
+    <string name="subscriptions">Subscriptions</string>
     <string name="recent">RECENT</string>
     <string name="empty_history">Nothing here yet — play something!</string>
     <string name="clear_history">Clear history</string>

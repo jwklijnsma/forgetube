@@ -8,6 +8,17 @@ coming back, the blocklist or the script needs a new entry:
 [open an issue](https://github.com/jwklijnsma/forgetube/issues) that says which
 platform it is and what the ad looks like.
 
+## The search box on YouTube loses the cursor
+
+This happened up to version 1.0.3 on macOS, Windows and Linux, with YouTube in English. Install the
+[latest release](https://github.com/jwklijnsma/forgetube/releases/latest).
+
+## A channel is missing from Subscriptions
+
+**Not loaded** at the top of the page names the channels whose feed YouTube didn't
+give. Reload the page later. Without a **Subscribe** button in red, YouTube
+probably changed its page: [open an issue](https://github.com/jwklijnsma/forgetube/issues).
+
 ## A page doesn't work
 
 The blocklist matches parts of an address, such as `/ads/`, so it can also stop a

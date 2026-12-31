@@ -33,6 +33,7 @@ and no server: everything happens on your device.
 | **Request blocking** | Requests to known ad servers are stopped before they leave the device |
 | **Ad hiding and skipping** | A script hides ad boxes and clicks "Skip ad" as soon as it appears |
 | **One input field** | A link or video ID plays; anything else is a search |
+| **Subscriptions** | Subscribe to channels and see their new videos, without an account |
 | **Recent list** | The last 30 videos you opened, stored on the device |
 | **Updates** | Each app offers a new release when it starts, and installs it when you agree. On Linux, apt or dnf does it |
 | **Android link handling** | Open `youtube.com` and `youtu.be` links from other apps |

@@ -23,6 +23,7 @@ link, video ID or search ─► Forgetube ─► web view ─► youtube.com
 - **Two layers of ad blocking** — a network blocklist and a script in the page.
 - **One input field** — paste a link or a video ID to play it, or type words to search.
 - **Recent list** — the last 30 videos you opened, kept on the device only.
+- **Subscriptions without an account** — subscribe on any video or channel; the list stays on the device.
 - **Opens YouTube links** — on Android, Forgetube can handle links from other apps.
 - **Updates itself** — each app checks for a new release when it starts, and asks first. On Linux, apt or dnf does it.
 - **Small** — no account, no server, no third-party libraries except WebView2 on Windows and WebKitGTK on Linux.
@@ -70,7 +71,7 @@ desktop/linux/package.sh 1.2.3 dist    # dist/*.deb and dist/*.rpm
 | | |
 |---|---|
 | [Install](https://jwklijnsma.github.io/forgetube/getting-started/install/) | downloads, first start, updating |
-| [Use it](https://jwklijnsma.github.io/forgetube/getting-started/usage/) | playing, searching, the recent list |
+| [Use it](https://jwklijnsma.github.io/forgetube/getting-started/usage/) | playing, searching, subscriptions, the recent list |
 | Build: [Android](https://jwklijnsma.github.io/forgetube/build/android/) · [macOS](https://jwklijnsma.github.io/forgetube/build/macos/) · [Windows](https://jwklijnsma.github.io/forgetube/build/windows/) · [Linux](https://jwklijnsma.github.io/forgetube/build/linux/) | requirements and commands |
 | [Troubleshooting](https://jwklijnsma.github.io/forgetube/troubleshooting/) | an ad gets through, install warnings |
 | [How ad blocking works](https://jwklijnsma.github.io/forgetube/reference/ad-blocking/) | both layers, and how to add an entry |
@@ -90,7 +91,8 @@ app/                     Android client (Kotlin)
 desktop/macos/           macOS client (Swift) and build.sh
 desktop/windows/         Windows client (C#, WPF)
 desktop/linux/           Linux client (Python, GTK 4), packages and repository
-tests/adblock/           ad blocking tests
+web/subscriptions.js     subscriptions, the same file in every client
+tests/                   tests for ad blocking, subscriptions, updates and Linux
 docs/ zensical.toml      documentation site (Zensical)
 .github/workflows/       build, adblock, docs, release, auto-release, automerge, reviewdog, pr-issue
 ```

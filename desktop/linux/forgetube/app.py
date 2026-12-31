@@ -17,6 +17,13 @@ from .history import History
 HOME = "https://www.youtube.com"
 
 
+def subscriptions_script() -> str:
+    """The same file in every client: next to this one in the package, in web/ in the repository."""
+    here = Path(__file__).resolve()
+    file = here.with_name("subscriptions.js")
+    return (file if file.exists() else here.parents[3] / "web/subscriptions.js").read_text(encoding="utf-8")
+
+
 class Window(Gtk.ApplicationWindow):
     def __init__(self, app: "App"):
         super().__init__(application=app, title="Forgetube", default_width=1100, default_height=750)
@@ -154,6 +161,10 @@ class App(Gtk.Application):
             content.add_filter(self.rules)
         content.add_script(WebKit.UserScript.new(
             adblock.JAVASCRIPT, WebKit.UserContentInjectedFrames.ALL_FRAMES,
+            WebKit.UserScriptInjectionTime.START, None, None,
+        ))
+        content.add_script(WebKit.UserScript.new(
+            subscriptions_script(), WebKit.UserContentInjectedFrames.TOP_FRAME,
             WebKit.UserScriptInjectionTime.START, None, None,
         ))
         session = WebKit.NetworkSession.new(str(self.data / "web"), str(self.cache / "web"))
