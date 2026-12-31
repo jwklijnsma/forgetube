@@ -18,6 +18,7 @@ rm -rf build/Forgetube.app
 mkdir -p build/Forgetube.app/Contents/MacOS build/Forgetube.app/Contents/Resources
 cp build/Forgetube build/Forgetube.app/Contents/MacOS/
 cp Info.plist build/Forgetube.app/Contents/
+cp ../../web/subscriptions.js build/Forgetube.app/Contents/Resources/
 
 codesign --force --sign - build/Forgetube.app
 

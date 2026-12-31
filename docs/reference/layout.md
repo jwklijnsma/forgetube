@@ -11,6 +11,8 @@ app/                              Android client
     YouTubeUrl.kt                 recognises links and video IDs
     History.kt                    recent list
     Updater.kt Release.kt         updates from GitHub releases
+web/
+  subscriptions.js                subscriptions, the same file in every client
 desktop/macos/
   main.swift                      the macOS client
   Updater.swift                   updates from GitHub releases
@@ -27,6 +29,7 @@ desktop/linux/
   package.sh                      makes the .deb and .rpm
   repository.sh                   makes the signed apt and dnf repository
 tests/adblock/                    ad blocking tests
+tests/subscriptions/              tests for subscriptions
 tests/updater/                    update tests for macOS and Windows
 tests/linux/                      tests for the Linux client and its packages
 docs/  zensical.toml              this site

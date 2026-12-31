@@ -161,18 +161,19 @@ enum AdScript {
 
                 // Auto-skip: classic + modern skip buttons
                 var skip = document.querySelector(
-                    '.ytp-ad-skip-button, .ytp-ad-skip-button-modern');
+                    '.ytp-ad-skip-button, .ytp-ad-skip-button-modern, .ytp-skip-ad-button');
                 if (skip && skip.offsetParent !== null) {
                     skip.click();
                 }
 
-                // Any visible button whose label mentions "skip"
+                // Any other visible "skip ad" button. Not just "skip": YouTube's
+                // "Skip navigation" button takes the cursor out of the search box
                 var btns = document.querySelectorAll('button');
                 for (var k = 0; k < btns.length; k++) {
                     var label = (btns[k].getAttribute('aria-label') || '').toLowerCase();
                     var text = (btns[k].textContent || '').toLowerCase();
                     if (btns[k].offsetParent !== null &&
-                        (label.indexOf('skip') >= 0 || text.indexOf('skip ad') >= 0)) {
+                        (label.indexOf('skip ad') >= 0 || text.indexOf('skip ad') >= 0)) {
                         btns[k].click();
                     }
                 }
@@ -250,6 +251,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKNavigationDelegate {
                 forMainFrameOnly: false
             )
         )
+        if let file = Bundle.main.url(forResource: "subscriptions", withExtension: "js"),
+           let script = try? String(contentsOf: file, encoding: .utf8) {
+            config.userContentController.addUserScript(
+                WKUserScript(source: script, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+            )
+        }
 
         webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = self

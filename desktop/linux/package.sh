@@ -17,7 +17,7 @@ homepage=https://github.com/jwklijnsma/forgetube
 root=$work/root
 
 install -Dm755 "$here/data/forgetube" "$root/usr/bin/forgetube"
-install -Dm644 -t "$root/usr/share/forgetube/forgetube" "$here"/forgetube/*.py
+install -Dm644 -t "$root/usr/share/forgetube/forgetube" "$here"/forgetube/*.py "$here/../../web/subscriptions.js"
 sed -i "s/^VERSION = .*/VERSION = \"$version\"/" "$root/usr/share/forgetube/forgetube/__init__.py"
 install -Dm644 -t "$root/usr/share/applications" "$here/data/$id.desktop"
 install -Dm644 -t "$root/usr/share/icons/hicolor/scalable/apps" "$here/data/$id.svg"

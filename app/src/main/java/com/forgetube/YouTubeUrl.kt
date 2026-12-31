@@ -49,6 +49,9 @@ object YouTubeUrl {
         }
     }
 
+    /** This page gets its content from web/subscriptions.js. */
+    const val SUBSCRIPTIONS = "https://m.youtube.com/feed/subscriptions"
+
     fun watchUrl(videoId: String): String =
         "https://www.youtube.com/watch?v=$videoId&autoplay=1"
 

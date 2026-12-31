@@ -21,6 +21,9 @@ android {
         }
     }
 
+    // subscriptions.js, the same file in every client
+    sourceSets["main"].assets.srcDir("../web")
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

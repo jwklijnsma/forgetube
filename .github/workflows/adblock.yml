@@ -1,7 +1,7 @@
 name: Ad blocking
 
 # Tests that ads are still blocked.
-#   offline  the lists and the script of all clients, on a local test page
+#   offline  the lists and the script of all clients, on a local test page. Also tests subscriptions.
 #   live     the real YouTube, every day and on pull requests that touch ad blocking
 #   report   opens one issue when the live test fails and assigns it to Copilot, which
 #            opens a pull request with a fix. Closes the issue when ads are blocked again.
@@ -37,7 +37,7 @@ jobs:
           cache-dependency-path: requirements-test.txt
       - run: pip install -q -r requirements-test.txt
       - run: playwright install --with-deps --only-shell chromium
-      - run: pytest -q tests/adblock
+      - run: pytest -q tests/adblock tests/subscriptions
 
   live:
     name: adblock-live

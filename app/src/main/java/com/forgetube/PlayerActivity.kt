@@ -16,6 +16,8 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.ProgressBar
 import java.io.ByteArrayInputStream
+import java.net.HttpURLConnection
+import java.net.URL
 
 /**
  * Fullscreen WebView player with two layers of ad blocking:
@@ -26,12 +28,17 @@ class PlayerActivity : Activity() {
 
     companion object {
         const val EXTRA_URL = "url"
+        private const val FEED_PATH = "/feeds/videos.xml"
     }
 
     private lateinit var webView: WebView
     private lateinit var contentFrame: FrameLayout
     private lateinit var fullscreenFrame: FrameLayout
     private lateinit var progress: ProgressBar
+
+    private val subscriptionsScript by lazy {
+        assets.open("subscriptions.js").use { it.readBytes().decodeToString() }
+    }
 
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
@@ -78,21 +85,23 @@ class PlayerActivity : Activity() {
                 view: WebView,
                 request: WebResourceRequest
             ): WebResourceResponse? {
-                return if (AdBlocker.isAd(request)) {
+                return when {
                     // Serve an empty response so the ad never loads
-                    WebResourceResponse(
+                    AdBlocker.isAd(request) -> WebResourceResponse(
                         "text/plain",
                         "utf-8",
                         ByteArrayInputStream(ByteArray(0))
                     )
-                } else {
-                    super.shouldInterceptRequest(view, request)
+                    request.url.host == "m.youtube.com" && request.url.path == FEED_PATH ->
+                        channelFeed(request.url.encodedQuery.orEmpty())
+                    else -> super.shouldInterceptRequest(view, request)
                 }
             }
 
             override fun onPageFinished(view: WebView, url: String) {
                 super.onPageFinished(view, url)
                 view.evaluateJavascript(AdScript.javascript, null)
+                view.evaluateJavascript(subscriptionsScript, null)
             }
         }
 
@@ -127,6 +136,23 @@ class PlayerActivity : Activity() {
             }
         }
     }
+
+    /**
+     * The mobile site has no channel feeds, and a page there may not read them from the desktop
+     * site. So the app gets them. Null, when that fails, lets the page run into the missing feed.
+     * Runs on a background thread of the WebView.
+     */
+    private fun channelFeed(query: String): WebResourceResponse? = runCatching {
+        val connection = URL("https://www.youtube.com$FEED_PATH?$query").openConnection() as HttpURLConnection
+        connection.connectTimeout = 15_000
+        connection.readTimeout = 15_000
+        try {
+            val feed = connection.inputStream.use { it.readBytes() }
+            WebResourceResponse("text/xml", "utf-8", ByteArrayInputStream(feed))
+        } finally {
+            connection.disconnect()
+        }
+    }.getOrNull()
 
     private fun hideCustomView() {
         val view = customView ?: return
