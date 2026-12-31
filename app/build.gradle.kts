@@ -22,7 +22,7 @@ android {
     }
 
     // subscriptions.js, the same file in every client
-    sourceSets["main"].assets.srcDir("../web")
+    sourceSets["main"].assets.directories.add("../web")
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
@@ -32,4 +32,13 @@ android {
 
 dependencies {
     testImplementation("junit:junit:4.13.2")
+}
+
+// Lint and the test tools bring in the same packages by themselves: give them the versions of ../build.gradle.kts.
+val raised = rootProject.buildscript.configurations["classpath"].dependencyConstraints
+    .associate { "${it.group}:${it.name}" to it.version!! }
+configurations.configureEach {
+    resolutionStrategy.eachDependency {
+        raised["${requested.group}:${requested.name}"]?.let { useVersion(it) }
+    }
 }
